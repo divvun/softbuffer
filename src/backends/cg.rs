@@ -323,9 +323,14 @@ impl<D: HasDisplayHandle, W: HasWindowHandle> BufferInterface for BufferImpl<'_,
         // `CGBitmapInfo` consists of a combination of `CGImageAlphaInfo`, `CGImageComponentInfo`
         // `CGImageByteOrderInfo` and `CGImagePixelFormatInfo` (see e.g. `CGBitmapInfoMake`).
         //
+        // `PremultipliedFirst` (instead of upstream's `NoneSkipFirst`) preserves the
+        // buffer's alpha channel so apps can composite onto a transparent window
+        // backed by an NSVisualEffectView. iced_tiny_skia outputs premultiplied
+        // BGRA which matches this format with Order32Little.
+        //
         // TODO: Use `CGBitmapInfo::new` once the next version of objc2-core-graphics is released.
         let bitmap_info = CGBitmapInfo(
-            CGImageAlphaInfo::NoneSkipFirst.0
+            CGImageAlphaInfo::PremultipliedFirst.0
                 | CGImageComponentInfo::Integer.0
                 | CGImageByteOrderInfo::Order32Little.0
                 | CGImagePixelFormatInfo::Packed.0,
